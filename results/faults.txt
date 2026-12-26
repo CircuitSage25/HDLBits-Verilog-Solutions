@@ -1,0 +1,3 @@
+DETECTED Wrap at eight | FATAL: bench.sv:46: post-edge case           9
+DETECTED Output XOR | FATAL: bench.sv:37: combinational case           0
+DETECTED Drop lowest carry | FATAL: bench.sv:37: combinational case           3
