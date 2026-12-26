@@ -1,8 +1,20 @@
-# HDLBits · Verilog solutions
+# HDLBits in Verilog
 
-**CircuitSage25 · Day 1 · Project 04/50** · [ECE-Engineering-Portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio)
+[![RTL and gate-level regression](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml)
 
-Practice combinational and sequential reasoning through five original implementations. Each source can be compiled alone as `top_module`. The local build defines `LOCAL_TEST` to give each exercise a distinct module name.
+Five original solutions cover gates, vectors, arithmetic and clocked logic. Each exercise compiles independently as `top_module`.
+
+[**Verilog RTL**](rtl/) · [SystemVerilog testbench](tb/bench.sv) · [Waveform](results/simulation.png) · [Run logs](results/summary.txt)
+
+## 512 simulated cycles checked
+
+The three-bit adder exposes every carry. Checking only the final sum would miss a fault on the lowest carry output.
+
+At 15 ns the register captures 01 hex while the reversed bus reads 80 hex. The decade counter returns to zero at 105 ns.
+
+![HDLBits in Verilog with the simulated signals and full run summary](results/simulation.png)
+
+The screenshot shows a selected interval of the Icarus VCD. Times are in nanoseconds, buses use hexadecimal and X marks an unknown value.
 
 ## Architecture and operating rules
 
@@ -16,17 +28,19 @@ flowchart LR
   E --> P
 ```
 
-| Concept | Level | Problem | Source | Design |
-|---|---|---|---|---|
-| Gates | Beginner | [Xnorgate](https://hdlbits.01xz.net/wiki/Xnorgate) | [RTL](rtl/beginner/gates/Xnorgate.v) | Complement XOR to detect equality |
-| Vectors | Beginner | [Vectorr](https://hdlbits.01xz.net/wiki/Vectorr) | [RTL](rtl/beginner/vectors/Vectorr.v) | Wire bit i to bit 7−i |
-| Arithmetic | Intermediate | [Adder3](https://hdlbits.01xz.net/wiki/Adder3) | [RTL](rtl/intermediate/arithmetic/Adder3.v) | Propagate each carry to the next stage and export all three |
-| Registers | Beginner | [Dff8r](https://hdlbits.01xz.net/wiki/Dff8r) | [RTL](rtl/beginner/registers/Dff8r.v) | Eight rising-edge D flip-flops with synchronous reset |
-| Counters | Intermediate | [Count10](https://hdlbits.01xz.net/wiki/Count10) | [RTL](rtl/intermediate/counters/Count10.v) | Return to zero after 9 or a synchronous reset |
+The local build defines `LOCAL_TEST` to assign distinct module names. Open a source file to see its standalone interface.
 
-Difficulty labels are local to this collection. Reversal is purely wiring, so zero logic cells for Vectorr is expected.
+| Problem and source | Implementation |
+|---|---|
+| [Xnorgate](https://hdlbits.01xz.net/wiki/Xnorgate) · [RTL](rtl/beginner/gates/Xnorgate.v) | Beginner · Compare two bits using XNOR |
+| [Vectorr](https://hdlbits.01xz.net/wiki/Vectorr) · [RTL](rtl/beginner/vectors/Vectorr.v) | Beginner · Connect bit i to bit 7−i |
+| [Dff8r](https://hdlbits.01xz.net/wiki/Dff8r) · [RTL](rtl/beginner/registers/Dff8r.v) | Beginner · Reset eight D flip-flops synchronously |
+| [Adder3](https://hdlbits.01xz.net/wiki/Adder3) · [RTL](rtl/intermediate/arithmetic/Adder3.v) | Intermediate · Export each stage’s carry |
+| [Count10](https://hdlbits.01xz.net/wiki/Count10) · [RTL](rtl/intermediate/counters/Count10.v) | Intermediate · Wrap to zero after nine |
 
-## Verification and measured results
+Difficulty labels are local to this collection. Vectorr reverses wires without adding logic, so Yosys reports zero cells.
+
+## How the testbench works
 
 The bench sweeps all 256 bytes, four gate pairs and 128 adder inputs. Each carry is checked against overflow of the corresponding masked partial sum. The counter is compared to elapsed clocks modulo ten and the register is checked on both sides of the edge. Each standalone top also passes independent compilation and synthesis.
 
@@ -34,24 +48,20 @@ The bench sweeps all 256 bytes, four gate pairs and 128 adder inputs. Each carry
 PASS 512 cycles | 5 exercises | 256 bytes | 128 adder inputs | 5 reset edges
 ```
 
-At 15 ns byte 01 is captured and its reversed wire bus is 80 hex. The decade counter returns to zero at 105 ns after ten non-reset edges.
-
-![Simulation waveform and Icarus run log](results/simulation.png)
-
-The screenshot captures a selected interval from the Icarus VCD and the full-run console summary. The horizontal scale is simulation time. Bus values are hexadecimal. X denotes an unknown value before initialization.
-
-| Check | Evidence |
+| Check | Recorded output |
 |---|---|
-| Icarus Verilog 12.0, self-checking RTL | [Run log](results/rtl.log) |
-| Verilator 5.032, lint and independent RTL execution | [Run log](results/verilator.log) |
-| Yosys 0.52, generic synthesis and structural checks | [Cell breakdown](results/synthesis.txt) |
-| Icarus replay of the synthesized netlist | [Run log](results/netlist.log) |
+| RTL simulation | [Icarus 12.0](results/rtl.log) · [Verilator 5.032](results/verilator.log) |
+| Generic synthesis | [Yosys 0.52 cell counts](results/synthesis.txt) |
+| Netlist simulation | [Icarus replay](results/netlist.log) |
 
-As a negative control, [three deliberately faulty variants](results/faults.txt) each compiled and then triggered a testbench failure. Run `python3 scripts/faults.py` to repeat this check in temporary directories. The failures in that log are expected.
+**Fault injection** · The bench detected a counter wrapping at eight, an XOR in place of XNOR and a missing low carry. The [fault log](results/faults.txt) shows the expected failures from these temporary copies. The unmodified design passed all three simulation runs.
 
-Each clean execution runs the same assertions and must produce the same summary. The [versioned summary](results/summary.txt) records all three runs. Generic cell statistics can include scope metadata. They do not measure device utilization, area, power or timing.
+## Run the tests
 
-## Reproduce on Linux
+From the repository root on Linux, use `make sim` for an Icarus trace or `make verify` for the full regression, including fault injection. Open `build/trace.vcd` or `build/netlist.vcd` in GTKWave.
+
+<details>
+<summary><strong>Install dependencies and reproduce the screenshot</strong></summary>
 
 Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. On Ubuntu 24.04 or Debian 13, from the repository root, run
 
@@ -59,7 +69,7 @@ Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. 
 sudo apt-get update
 sudo apt-get install -y make g++ python3 iverilog verilator yosys gtkwave
 make sim                  # Icarus and VCD
-make verify               # both simulators, synthesis, gate replay and docs
+make verify               # both simulators, synthesis, netlist, faults and docs
 gtkwave build/trace.vcd   # optional graphical inspection
 ```
 
@@ -67,11 +77,15 @@ For a fresh screenshot, install Playwright in a Python virtual environment, run 
 
 [RTL](rtl/) contains the hardware. [Testbench](tb/bench.sv) holds the reference checks. [Scripts](scripts/) automate builds, documentation checks and trace rendering. Local outputs including `netlist.vcd` stay under ignored `build/`.
 
+GitHub language statistics cover the Verilog implementation. The SystemVerilog testbench and Python automation are included in the repository and excluded from the language breakdown.
+
+</details>
+
 ## Limits and next experiment
 
-Local results only. No HDLBits submission or acceptance is claimed. The input streams cover each exercise individually. No board test was performed.
+Local results only. No HDLBits submission or acceptance is claimed. The input streams cover each exercise individually. The tests use simulation only.
 
-Add priority encoding and an FSM exercise with separate local reference models.
+Add priority encoding and an FSM exercise with separate local reference models. Generic cell counts can include scope metadata and do not establish physical area, power or timing.
 
 ## Interview questions
 
@@ -81,4 +95,4 @@ Why does the bit reversal synthesize to wires? How can you verify each exported 
 
 [Icarus documentation](https://steveicarus.github.io/iverilog/) · [Verilator guide](https://verilator.org/guide/latest/) · [Yosys documentation](https://yosyshq.readthedocs.io/projects/yosys/en/latest/) · [MIT](LICENSE)
 
-Related project · [Verilog-Digital-Logic-Library](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library)
+[Portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio) · [All five simulations](https://github.com/CircuitSage25/ECE-Engineering-Portfolio/blob/main/DAY_1_RESULTS.md) · [Verilog-Digital-Logic-Library](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library)
