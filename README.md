@@ -1,6 +1,6 @@
 # HDLBits in Verilog
 
-[![RTL and gate-level regression](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml)
+[![Verilog RTL](assets/verilog.svg)](rtl/) [![RTL and gate-level regression](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/HDLBits-Verilog-Solutions/actions/workflows/verify.yml)
 
 Five original solutions cover gates, vectors, arithmetic and clocked logic. Each exercise compiles independently as `top_module`.
 
