@@ -81,4 +81,4 @@ Why does the bit reversal synthesize to wires? How can you verify each exported 
 
 [Icarus documentation](https://steveicarus.github.io/iverilog/) · [Verilator guide](https://verilator.org/guide/latest/) · [Yosys documentation](https://yosyshq.readthedocs.io/projects/yosys/en/latest/) · [MIT](LICENSE)
 
-Related project · `FSM-Design-Collection`
+Related project · [Verilog-Digital-Logic-Library](https://github.com/CircuitSage25/Verilog-Digital-Logic-Library)
