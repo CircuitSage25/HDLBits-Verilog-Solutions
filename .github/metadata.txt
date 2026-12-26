@@ -1,0 +1,2 @@
+Five original HDLBits solutions with isolated submission modules and local reference tests.
+verilog iverilog yosys rtl-design hdlbits digital-design
