@@ -4,17 +4,38 @@
 
 Five original solutions cover gates, vectors, arithmetic and clocked logic. Each exercise compiles independently as `top_module`.
 
-[**Verilog RTL**](rtl/) · [SystemVerilog testbench](tb/bench.sv) · [Waveform](results/simulation.png) · [Run logs](results/summary.txt)
+[**Verilog RTL**](rtl/) · [SystemVerilog testbench](tb/bench.sv) · [Required](#simulation-results-required) · [Observed](#simulation-results-observed) · [Run logs](results/summary.txt)
 
 ## 512 simulated cycles checked
 
 The three-bit adder exposes every carry. Checking only the final sum would miss a fault on the lowest carry output.
 
-At 15 ns the register captures 01 hex while the reversed bus reads 80 hex. The decade counter returns to zero at 105 ns.
+## Simulation Results (Required)
 
-![HDLBits in Verilog with the simulated signals and full run summary](results/simulation.png)
+The annotated reference below pairs the test requirements with the original simulation output.
 
-The screenshot shows a selected interval of the Icarus VCD. Times are in nanoseconds, buses use hexadecimal and X marks an unknown value.
+The decade counter must wrap after nine. The register must capture the input byte on the rising edge.
+
+![Annotated reference for Five HDLBits exercises](results/simulation.png)
+
+## Simulation Results (Observed)
+
+Native GTKWave 3.3.121 capture from the Icarus Verilog simulation. Marker times are in nanoseconds and bus values are hexadecimal.
+
+**106 ns** · After the 105 ns edge, `decade=0` and `q=0A`. Reversing the bits of `0A` gives `50`.
+
+![GTKWave capture of Five HDLBits exercises](results/gtkwave.png)
+
+<details>
+<summary>Reopen this waveform in GTKWave</summary>
+
+After installing the project dependencies and GTKWave, run `make verify` from the repository root. Open the generated trace with the saved signal layout and marker.
+
+```sh
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
+```
+
+</details>
 
 ## Architecture and operating rules
 
@@ -61,7 +82,7 @@ PASS 512 cycles | 5 exercises | 256 bytes | 128 adder inputs | 5 reset edges
 From the repository root on Linux, use `make sim` for an Icarus trace or `make verify` for the full regression, including fault injection. Open `build/trace.vcd` or `build/netlist.vcd` in GTKWave.
 
 <details>
-<summary><strong>Install dependencies and reproduce the screenshot</strong></summary>
+<summary><strong>Install dependencies and reproduce the annotated reference</strong></summary>
 
 Use Python 3.10+, GNU Make, a C++ compiler and Verilator 5 with timing support. On Ubuntu 24.04 or Debian 13, from the repository root, run
 
@@ -70,10 +91,10 @@ sudo apt-get update
 sudo apt-get install -y make g++ python3 iverilog verilator yosys gtkwave
 make sim                  # Icarus and VCD
 make verify               # both simulators, synthesis, netlist, faults and docs
-gtkwave build/trace.vcd   # optional graphical inspection
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
 ```
 
-For a fresh screenshot, install Playwright in a Python virtual environment, run `python -m playwright install chromium` and use `make capture`. The script uses system Chromium if available. It refreshes the files under `results/`.
+For a fresh annotated reference, install Playwright in a Python virtual environment, run `python -m playwright install chromium` and use `make capture`. The script uses system Chromium if available. It leaves the GTKWave capture unchanged.
 
 [RTL](rtl/) contains the hardware. [Testbench](tb/bench.sv) holds the reference checks. [Scripts](scripts/) automate builds, documentation checks and trace rendering. Local outputs including `netlist.vcd` stay under ignored `build/`.
 

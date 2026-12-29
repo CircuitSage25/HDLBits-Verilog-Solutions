@@ -1,0 +1,39 @@
+[size] 1490 561
+[pos] 20 20
+*-14.45531233 106000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[timestart] 0
+[sst_width] 1
+[signals_width] 316
+[sst_expanded] 0
+@200
+-Stimulus
+@28
+bench.clk
+@28
+bench.reset
+@22
+bench.data[7:0]
+@22
+bench.x[2:0]
+@22
+bench.y[2:0]
+@28
+bench.cin
+@28
+bench.a
+@28
+bench.b
+@200
+-Exercise outputs
+@22
+bench.reversed[7:0]
+@22
+bench.q[7:0]
+@22
+bench.decade[3:0]
+@22
+bench.sum[2:0]
+@22
+bench.cout[2:0]
+@28
+bench.same
